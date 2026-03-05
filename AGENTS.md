@@ -119,3 +119,27 @@
 python -m py_compile main.py src/*.py data_provider/*.py
 flake8 main.py src/ --max-line-length=120
 ```
+
+## Cursor Cloud specific instructions
+
+### Services overview
+
+| Service | How to run | Notes |
+|---------|-----------|-------|
+| Python backend + FastAPI WebUI | `python main.py --webui-only` | Serves API at `:8000` and static frontend |
+| Frontend (React/Vite) | `cd apps/dsa-web && npm run dev` | Dev server on `:5173`; for prod use `npm run build` (output goes to `static/`) |
+
+### Running and testing
+
+- **Lint/test commands** are in `./test.sh` — see `./test.sh help` for all scenarios.
+- Offline tests that need no API keys: `./test.sh syntax`, `./test.sh flake8`, `./test.sh code`, `./test.sh yfinance`.
+- Data-fetching tests (e.g. `./test.sh dry-run`) work without AI keys but will log search-API warnings if keys are placeholder values.
+- Full AI analysis (`./test.sh quick`) requires at least `GEMINI_API_KEY` or `OPENAI_API_KEY` in `.env`.
+- The frontend must be built (`cd apps/dsa-web && npm run build`) before starting `--webui-only`; the build output is served from `static/`.
+
+### Gotchas
+
+- `pip install` puts scripts into `~/.local/bin`; ensure `PATH` includes it (`export PATH="$HOME/.local/bin:$PATH"`).
+- The `.env` file is created from `.env.example` (`cp .env.example .env`). Placeholder API keys will cause warnings but not crashes for data-fetch-only runs.
+- Database is SQLite at `./data/stock_analysis.db`, auto-created on first run.
+- `main.py` imports `src.config.setup_env()` at module level, so `.env` must exist before importing.
